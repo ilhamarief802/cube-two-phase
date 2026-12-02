@@ -278,6 +278,37 @@ export function initTables() {
     const flip = (i / N_SLICE1) | 0;
     return T.flip[flip * 18 + m] * N_SLICE1 + ((T.FRtoBR[slice * 24 * 18 + m] / 24) | 0);
   });
+  // The third phase-1 table, the one the two slice tables above cannot express: a joint twist x flip distance (4,480,512
+  // entries). It is built breadth-first with a ring of node indices instead of scanning the whole table per depth, so it
+  // costs a couple of seconds rather than minutes, and it prunes more than either slice table alone.
+    T.twistFlip = new Uint8Array(N_TWIST * N_FLIP).fill(255);
+  T.twistFlip[0] = 0;
+  {
+    let frontier = new Int32Array(1);
+    frontier[0] = 0;
+    let done = 1;
+    const total = N_TWIST * N_FLIP;
+    for (let depth = 0; done < total; depth++) {
+      const nextFrontier = [];
+      for (let k = 0; k < frontier.length; k++) {
+        const i = frontier[k];
+        const twist = (i / N_FLIP) | 0;
+        const flip = i % N_FLIP;
+        const tw = twist * 18;
+        const fl = flip * 18;
+        for (let m = 0; m < 18; m++) {
+          const j = T.twist[tw + m] * N_FLIP + T.flip[fl + m];
+          if (T.twistFlip[j] === 255) {
+            T.twistFlip[j] = depth + 1;
+            nextFrontier.push(j);
+            done++;
+          }
+        }
+      }
+      frontier = Int32Array.from(nextFrontier);
+    }
+  }
+
   T.sliceURFtoDLFParity = pruningTable(N_SLICE2 * N_URFtoDLF * N_PARITY, MOVES2, (i, m) => {
     const parity = i % 2;
     const slice = ((i / 2) | 0) % N_SLICE2;
@@ -318,7 +349,7 @@ export function solveQuick(cube, { maxLength = 22, nodes = Infinity, first = fal
   let spent = 0;
   let stop = false;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
+  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice], T.twistFlip[twist * N_FLIP + flip]);
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 
@@ -424,7 +455,7 @@ export function solve(cube, { maxLength = 22, nodes = Infinity, quickShare = 0.1
   let stop = false;
   let solLen = 0;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
+  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice], T.twistFlip[twist * N_FLIP + flip]);
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 
