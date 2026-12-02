@@ -24,8 +24,8 @@ inside a fixed node budget, as space-separated half-turn-metric moves.
    of a wrong one.
 
 The budget is counted in search nodes, never in clock time, so two runs write
-byte-identical output (`30_000_000` nodes per instance: about 15 s natively and
-about 29 s inside the grading sandbox, of the 60 s wall budget).
+byte-identical output (`60_000_000` nodes per instance: about 28 s natively and
+26.8 s inside the grading sandbox, 45% of the 60 s wall budget).
 
 ## Layout
 
@@ -46,8 +46,8 @@ Node 22.18 or later runs `main.ts` as it is.
 
 ## Score on the practice instance
 
-`passed: 1`, 10/10 answered, **670 078 / 1 000 000** (practice keys L=16-18,
-par = L-2). The house baseline (cubejs two-phase at its first solution of at
+`passed: 1`, 10/10 answered, **670 078 / 1 000 000** at 60M nodes and 662 198 at
+30M (practice keys L=16-18, par = L-2), both measured with this kit's own scorer. The house baseline (cubejs two-phase at its first solution of at
 most 22 moves) scores 564 967 on the same instance, measured with this kit's
 own scorer.
 
