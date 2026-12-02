@@ -17,7 +17,7 @@ const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 /** Search nodes per instance: deterministic, and 10 of them fit the 60 s wall with a wide margin. */
-const NODES = 40_000_000;
+const NODES = 44_000_000;
 /** Ceiling on the answer's length; every 3x3 state is solvable inside 22 half turns. */
 const MAX_LENGTH = 22;
 
