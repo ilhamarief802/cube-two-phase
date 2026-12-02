@@ -24,8 +24,8 @@ inside a fixed node budget, as space-separated half-turn-metric moves.
    of a wrong one.
 
 The budget is counted in search nodes, never in clock time, so two runs write
-byte-identical output (`60_000_000` nodes per instance, about 27 s for the ten
-practice instances on one core).
+byte-identical output (`30_000_000` nodes per instance: about 15 s natively and
+about 29 s inside the grading sandbox, of the 60 s wall budget).
 
 ## Layout
 
