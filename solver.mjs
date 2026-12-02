@@ -333,6 +333,12 @@ export function initTables() {
  * none fits maxLength.
  */
 export function solveQuick(cube, { maxLength = 22, nodes = Infinity, first = false, offset = 0 } = {}) {
+  // Local aliases: the search reads these millions of times per instance, and each property read on T costs about
+  // as much as the distance lookup it feeds.
+  const mTwist = T.twist, mFlip = T.flip, mFRtoBR = T.FRtoBR, mURFtoDLF = T.URFtoDLF, mURtoDF = T.URtoDF;
+  const mURtoUL = T.URtoUL, mUBtoDF = T.UBtoDF, mMerge = T.merge;
+  const pSliceFlip = T.sliceFlip, pSliceTwist = T.sliceTwist, pTwistFlip = T.twistFlip;
+  const pURF = T.sliceURFtoDLFParity, pURtoDF = T.sliceURtoDFParity;
   initTables();
   const flip0 = COORD.flip.get(cube);
   const twist0 = COORD.twist.get(cube);
@@ -349,7 +355,12 @@ export function solveQuick(cube, { maxLength = 22, nodes = Infinity, first = fal
   let spent = 0;
   let stop = false;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice], T.twistFlip[twist * N_FLIP + flip]);
+  const dist1 = (flip, twist, slice) => {
+    const a = pSliceFlip[N_SLICE1 * flip + slice];
+    const b = pSliceTwist[N_SLICE1 * twist + slice];
+    const c = pTwistFlip[twist * N_FLIP + flip];
+    return a > b ? (a > c ? a : c) : b > c ? b : c;
+  };
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 
@@ -409,10 +420,11 @@ export function solveQuick(cube, { maxLength = 22, nodes = Infinity, first = fal
     }
     if (dist1(flip, twist, slice) > togo) return;
     const next = NEXT1[last];
-    for (let k = 0; k < next.length; k++) {
+    const n = next.length;
+    for (let k = 0; k < n; k++) {
       const m = next[k];
       path[depth] = m;
-      phase1(depth + 1, togo - 1, T.flip[flip * 18 + m], T.twist[twist * 18 + m], (T.FRtoBR[slice * 24 * 18 + m] / 24) | 0, (m / 3) | 0);
+      phase1(depth + 1, togo - 1, mFlip[flip * 18 + m], mTwist[twist * 18 + m], (mFRtoBR[slice * 24 * 18 + m] / 24) | 0, (m / 3) | 0);
       if (stop) return;
     }
   }
@@ -455,7 +467,12 @@ export function solve(cube, { maxLength = 22, nodes = Infinity, quickShare = 0.1
   let stop = false;
   let solLen = 0;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice], T.twistFlip[twist * N_FLIP + flip]);
+  const dist1 = (flip, twist, slice) => {
+    const a = pSliceFlip[N_SLICE1 * flip + slice];
+    const b = pSliceTwist[N_SLICE1 * twist + slice];
+    const c = pTwistFlip[twist * N_FLIP + flip];
+    return a > b ? (a > c ? a : c) : b > c ? b : c;
+  };
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 
